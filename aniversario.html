@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Cartão de Aniversário</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; padding: 50px; }
+        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 400px; }
+        h2 { color: #ff4757; text-align: center; }
+        label { display: block; margin-top: 15px; font-weight: bold; color: #333; }
+        input { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        button { width: 100%; background-color: #ff4757; color: white; border: none; padding: 12px; margin-top: 20px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        button:hover { background-color: #ff6b81; }
+        .hint { font-size: 12px; color: #777; margin-top: 10px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>🎂 Birthday Card Helper</h2>
+    <p style="text-align: center; color: #666;">Preencha os dados e peça para o Gemini criar a mágica!</p>
+    
+    <label>Nome do Aniversariante:</label>
+    <input type="text" id="nome" placeholder="Ex: Ricardo">
+
+    <label>Idade:</label>
+    <input type="number" id="idade" placeholder="Ex: 30">
+
+    <label>Hobby/Interesse:</label>
+    <input type="text" id="hobby" placeholder="Ex: Crossfit, pescar, dormir">
+
+    <button onclick="copiarPrompt()">Copiar Dados para o Gemini</button>
+    
+    <p class="hint">Após clicar, cole os dados aqui no nosso chat!</p>
+</div>
+
+<script>
+    function copiarPrompt() {
+        const nome = document.getElementById('nome').value;
+        const idade = document.getElementById('idade').value;
+        const hobby = document.getElementById('hobby').value;
+        
+        const texto = `Nome: ${nome}\nIdade: ${idade}\nHobby: ${hobby}`;
+        
+        navigator.clipboard.writeText(texto).then(() => {
+            alert("Dados copiados! Agora cole aqui no chat.");
+        });
+    }
+</script>
+
+</body>
+</html>
