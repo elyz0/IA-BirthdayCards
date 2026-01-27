@@ -3,43 +3,184 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerador de Cartão de Aniversário</title>
+    <title>Birthday Card Studio</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; padding: 50px; }
-        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 400px; }
-        h2 { color: #ff4757; text-align: center; }
-        label { display: block; margin-top: 15px; font-weight: bold; color: #333; }
-        input { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
-        button { width: 100%; background-color: #ff4757; color: white; border: none; padding: 12px; margin-top: 20px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; }
-        button:hover { background-color: #ff6b81; }
-        .hint { font-size: 12px; color: #777; margin-top: 10px; text-align: center; }
+        body {  
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;  
+            background-color: #333;  
+            display: flex;  
+            justify-content: center;  
+            align-items: center; /* Alinha no centro vertical da tela, não importa o tamanho do monitor.*/
+            height: 100vh; /* Se o body só tiver a altura do conteúdo, não existe "meio" para onde alinhar. Agora o body ocupa a tela toda, do topo ao rodapé.*/
+            margin: 0; /* "Zera" a página para ela encostar perfeitamente nas bordas sem barras de rolagem porque todo navegador adiciona uma margem padrão de uns 8px ao redor da página.*/
+            gap: 40px;  /* O gap é uma boa prática moderna de CSS, estabelece espaçamento automático de 40px entre si.*/
+        }
+         
+        /* Container principal */
+        .container {
+            display: flex;
+            gap: 0;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border-radius: 10px;
+            overflow: hidden;
+            max-width: 900px;
+            width: 90%;
+            height: 550px;
+        }
+
+        /* Lado esquerdo: Inputs */
+        .control-panel {
+            background: #2c3e50;
+            color: white;
+            width: 35%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .control-panel h2 {  
+            color: #ff6b81;  
+            margin-bottom: 20px;  
+            font-size: 24px;  
+        }
+         
+        label {  
+            display: block;  /*Força a label a ocupar a largura inteira da linha.*/
+            font-size: 14px;
+            margin-top: 15px;   
+            display: block;
+            color: #bdc3c7;  
+        }
+         
+        input {  
+            width: 100%;  
+            padding: 12px;  
+            margin-top: 5px;  
+            border: none;  
+            border-radius: 6px;  
+            background: #34495e; color: white;  
+        } 
+ 
+        input:focus {  /*Quando o usuário clica (foca) dentro do campo.*/
+            outline: 2px solid #ff6b81;  
+        } 
+
+        button {  
+            width: 100%;  
+            background-color: #ff4757;  
+            color: white;  
+            border: none;  
+            padding: 15px;  
+            margin-top: 30px;  
+            border-radius: 8px;  
+            cursor: pointer;  
+            font-size: 16px;  
+            font-weight: bold;  
+            transition: 0.3s; 
+        } 
+
+        button:hover {  
+            background-color: #ff6b81;   
+            transform: translateY(-2px); /*Se move dando a sensação de clicável*/
+        } 
+
+        /* Lado direito: O Cartão */
+        .card-preview {
+            width: 65%;
+            background-color: #fdfbf7; /* Cor de papel creme */
+            color: #2c3e50;
+            position: relative;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Efeito de dobra no meio (sombra na esquerda) */
+        .card-preview::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 30px;
+            background: linear-gradient(to right, rgba(0,0,0,0.15), transparent);
+            pointer-events: none;
+        }
+
+        /* Estilos de texto do cartão, aplicar essa fonte apenas nas partes do texto do cartão. */
+        .handwritten {
+            font-family: 'Caveat', cursive; /* Fonte estilo mão */
+            font-size: 32px;
+            line-height: 1.4;
+        }
+
+        .card-header { font-size: 40px; color: #ff4757; margin-bottom: 20px; }
+        
+        /* Área da mensagem editável */
+        .message-body {
+            flex-grow: 1;
+            border: 2px dashed #e0e0e0;
+            padding: 10px;
+            border-radius: 8px;
+            color: #555;
+            outline: none;
+            white-space: pre-wrap; /* Mantém quebras de linha */
+        } 
+
+        .message-body:focus { border-color: #ff4757; background: #fff; }
+
+        .signature { margin-top: 30px; text-align: right; font-size: 28px; }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <h2>🎂 Birthday Card Helper</h2>
-    <p style="text-align: center; color: #666;">Preencha os dados e peça para o Gemini criar a mágica!</p>
-    
-    <label>Nome do Aniversariante:</label>
-    <input type="text" id="nome" placeholder="Ex: Ricardo">
+<div class="container"> 
+    <div class="control-panel">
+        <h2>🛠️ Gerador</h2> 
+        
+        <label>Nome do Aniversariante:</label>
+        <input type="text" id="nome" placeholder="Ex: Ricardo" oninput="atualizarCartao()">
 
-    <label>Idade:</label>
-    <input type="number" id="idade" placeholder="Ex: 30">
+        <label>Idade:</label>
+        <input type="number" id="idade" placeholder="Ex: 30">
 
-    <label>Hobby/Interesse:</label>
-    <input type="text" id="hobby" placeholder="Ex: Crossfit, pescar, dormir">
+        <label>Hobby/Interesse:</label>
+        <input type="text" id="hobby" placeholder="Ex: Crossfit, pescar, dormir">
 
-    <button onclick="copiarPrompt()">Copiar Dados para o Gemini</button>
-    
-    <p class="hint">Após clicar, cole os dados aqui no nosso chat!</p>
+        <button onclick="copiarParaGemini()">1. Copiar Dados p/ Gemini</button>
+        <p style="font-size: 12px; color: #95a5a6; margin-top: 10px; text-align: center;">
+            Depois de copiar, cole no chat para eu gerar a mensagem!
+        </p> 
+    </div> 
+     
+    <div class="card-preview">
+        <div class="handwritten card-header">Feliz Aniversário, <span id="previewNome">...</span>!</div>
+        
+        <div class="handwritten message-body" contenteditable="true" id="cardMessage">
+            (Cole a mensagem engraçada que o Gemini criar aqui...)
+        </div>
+
+        <div class="handwritten signature">
+            Com carinho,<br>
+            [Seu Nome]
+        </div>
+    </div> 
 </div>
 
-<script>
+<script> 
+    function atualizarCartao() { /* Apareçe no cartão instantaneamente. */
+        const nomeInput = document.getElementById('nome').value;
+        document.getElementById('previewNome').innerText = nomeInput || "...";
+    } 
+
     function copiarPrompt() {
         const nome = document.getElementById('nome').value;
         const idade = document.getElementById('idade').value;
         const hobby = document.getElementById('hobby').value;
+         
+        if(!nome || !hobby) {
+            alert("Preencha pelo menos Nome e Hobby!");
+            return;
+        } 
         
         const texto = `Nome: ${nome}\nIdade: ${idade}\nHobby: ${hobby}`;
         
